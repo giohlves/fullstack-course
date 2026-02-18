@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trilha Fullstack • Sua Jornada Dev</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fira+Code:wght@400;600&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f23;
+            --bg-card: #1a1a2e;
+            --accent-primary: #00d9ff;
+            --accent-secondary: #ff006e;
+            --accent-success: #00ff88;
+            --accent-warning: #ffbe0b;
+            --text-light: #e0e0e0;
+            --text-dim: #a0a0a0;
+            --path-inactive: #2a2a3e;
+            --path-active: var(--accent-primary);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated background stars */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                radial-gradient(1px 1px at 15% 60%, white, transparent);
+            background-size: 200% 200%;
+            background-position: 0% 0%;
+            opacity: 0.3;
+            animation: starsFloat 60s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes starsFloat {
+
+            0%,
+            100% {
+                background-position: 0% 0%;
+            }
+
+            50% {
+                background-position: 100% 100%;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 4rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(0, 217, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease-out 0.3s backwards;
+        }
+
+        .backup-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease-out 0.5s backwards;
+        }
+
+        .backup-button {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .backup-button:hover {
+            background: var(--accent-primary);
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .backup-button.import {
+            border-color: var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .backup-button.import:hover {
+            background: var(--accent-success);
+            color: var(--bg-dark);
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .backup-button.reset {
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+        }
+
+        .backup-button.reset:hover {
+            background: var(--accent-secondary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 0, 110, 0.3);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border: 2px solid var(--accent-success);
+            color: var(--text-light);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+            z-index: 3000;
+            animation: slideInRight 0.4s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification.error {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.3);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px 30px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 2px solid var(--path-inactive);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.2);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .trail-container {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .trail-section {
+            margin-bottom: 80px;
+            opacity: 0;
+            animation: slideIn 0.8s ease-out forwards;
+        }
+
+        .trail-section:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .trail-section:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        .trail-section:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        .trail-section:nth-child(4) {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Caveat', cursive;
+            font-size: 2.5rem;
+            color: var(--accent-primary);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 12px;
+            font-size: 1.5rem;
+        }
+
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            position: relative;
+        }
+
+        .node {
+            background: var(--bg-card);
+            border: 3px solid var(--path-inactive);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(0, 217, 255, 0.1));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .node:hover::before {
+            opacity: 1;
+        }
+
+        .node:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.3);
+        }
+
+        .node.completed {
+            border-color: var(--accent-success);
+            background: linear-gradient(135deg, var(--bg-card), rgba(0, 255, 136, 0.05));
+        }
+
+        .node.completed .check-icon {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        .node.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: var(--path-inactive);
+        }
+
+        .node.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .node-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .node-tech {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .check-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            opacity: 0;
+            transform: scale(0) rotate(-180deg);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .lock-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--path-inactive);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .node-description {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .node-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .topic-tag {
+            background: rgba(0, 217, 255, 0.15);
+            color: var(--accent-primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .node-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--path-inactive);
+        }
+
+        .difficulty {
+            display: flex;
+            gap: 3px;
+        }
+
+        .difficulty-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--path-inactive);
+        }
+
+        .difficulty-dot.active {
+            background: var(--accent-warning);
+            box-shadow: 0 0 10px var(--accent-warning);
+        }
+
+        .progress-indicator {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .action-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.4);
+        }
+
+        .action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 3px solid var(--accent-primary);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            animation: modalSlideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-family: 'Caveat', cursive;
+            font-size: 2.5rem;
+            color: var(--accent-primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            color: var(--accent-secondary);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            color: var(--text-light);
+            line-height: 1.8;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: var(--path-inactive);
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-secondary);
+        }
+
+        .module-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .lesson-section {
+            background: rgba(0, 217, 255, 0.05);
+            border-left: 4px solid var(--accent-primary);
+            padding: 25px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .lesson-section:hover {
+            background: rgba(0, 217, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .lesson-title {
+            color: var(--accent-primary);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lesson-number {
+            background: var(--accent-primary);
+            color: var(--bg-dark);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .resources-list {
+            margin-bottom: 20px;
+        }
+
+        .resources-list h4 {
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .resource-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 2px solid var(--path-inactive);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .resource-link:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 217, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .resource-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .resource-title {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .external-icon {
+            color: var(--accent-primary);
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .exercises-list {
+            margin-top: 20px;
+        }
+
+        .exercises-list h4 {
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .exercises-list ul {
+            margin: 0;
+            padding-left: 25px;
+        }
+
+        .exercises-list li {
+            margin-bottom: 10px;
+            color: var(--text-dim);
+            position: relative;
+        }
+
+        .exercises-list li::marker {
+            color: var(--accent-warning);
+        }
+
+        .challenge-section {
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.1), rgba(0, 217, 255, 0.1));
+            border: 3px solid var(--accent-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 10px;
+        }
+
+        .challenge-title {
+            font-family: 'Caveat', cursive;
+            font-size: 2rem;
+            color: var(--accent-secondary);
+            margin-bottom: 15px;
+        }
+
+        .challenge-description {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .challenge-requirements h4 {
+            color: var(--accent-success);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .challenge-requirements ul {
+            margin: 0;
+            padding-left: 25px;
+        }
+
+        .challenge-requirements li {
+            margin-bottom: 10px;
+            color: var(--text-dim);
+        }
+
+        .challenge-requirements li::marker {
+            color: var(--accent-success);
+        }
+
+        .modal-body h3 {
+            color: var(--accent-primary);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .modal-body ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .modal-body li {
+            margin-bottom: 8px;
+            color: var(--text-dim);
+        }
+
+        .complete-button {
+            background: linear-gradient(135deg, var(--accent-success), var(--accent-primary));
+            margin-top: 25px;
+        }
+
+        .reset-module-button {
+            background: transparent;
+            border: 2px solid var(--accent-secondary);
+            color: var(--accent-secondary);
+            margin-top: 10px;
+        }
+
+        .reset-module-button:hover {
+            background: var(--accent-secondary);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.4);
+        }
+
+        .modal-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .congrats-effect {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            pointer-events: none;
+            z-index: 2000;
+            animation: celebrate 1s ease-out forwards;
+        }
+
+        @keyframes celebrate {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1) translateY(-100px);
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px 20px 40px;
+            margin-top: 80px;
+            border-top: 2px solid var(--path-inactive);
+            animation: fadeIn 1.2s ease-out 1s backwards;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .created-by {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .creator-name {
+            font-family: 'Caveat', cursive;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .creator-name:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.5));
+        }
+
+        .heart-icon {
+            color: var(--accent-secondary);
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .nodes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                gap: 20px;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Trilha Fullstack</h1>
+            <p class="subtitle">Sua jornada de desenvolvimento completa</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="completedCount">0</div>
+                <div class="stat-label">Concluídos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="progressPercent">0%</div>
+                <div class="stat-label">Progresso</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalNodes">24</div>
+                <div class="stat-label">Total</div>
+            </div>
+        </div>
+
+        <div class="backup-controls">
+            <button class="backup-button" id="exportButton">
+                <span>💾</span>
+                <span>Exportar Progresso</span>
+            </button>
+            <button class="backup-button import" id="importButton">
+                <span>📂</span>
+                <span>Importar Progresso</span>
+            </button>
+            <button class="backup-button reset" id="resetButton">
+                <span>🔄</span>
+                <span>Resetar Tudo</span>
+            </button>
+            <input type="file" id="fileInput" accept=".json">
+        </div>
+
+        <div class="trail-container">
+            <!-- FUNDAMENTOS -->
+            <div class="trail-section">
+                <h2 class="section-title">
+                    <span class="section-icon">💻</span>
+                    Fundamentos
+                </h2>
+                <div class="nodes-grid">
+                    <div class="node" data-id="html-css">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">HTML & CSS</h3>
+                                <div class="node-tech">html • css</div>
+                            </div>
+                            <div class="check-icon">✓</div>
+                        </div>
+                        <p class="node-description">Domine a estrutura e estilização da web. Aprenda semântica,
+                            responsividade e flexbox/grid.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Semântica</span>
+                            <span class="topic-tag">Flexbox</span>
+                            <span class="topic-tag">Grid</span>
+                            <span class="topic-tag">Responsivo</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">0/4 tópicos</div>
+                        </div>
+                        <button class="action-button">Iniciar Módulo</button>
+                    </div>
+
+                    <div class="node" data-id="javascript">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">JavaScript Essencial</h3>
+                                <div class="node-tech">javascript</div>
+                            </div>
+                            <div class="check-icon">✓</div>
+                        </div>
+                        <p class="node-description">Fundamentos da linguagem: variáveis, funções, arrays, objetos e
+                            manipulação do DOM.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">ES6+</span>
+                            <span class="topic-tag">DOM</span>
+                            <span class="topic-tag">Eventos</span>
+                            <span class="topic-tag">Async</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">0/4 tópicos</div>
+                        </div>
+                        <button class="action-button">Iniciar Módulo</button>
+                    </div>
+
+                    <div class="node" data-id="git">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Git & GitHub</h3>
+                                <div class="node-tech">git • github</div>
+                            </div>
+                            <div class="check-icon">✓</div>
+                        </div>
+                        <p class="node-description">Controle de versão, branches, commits e colaboração em equipe.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Commits</span>
+                            <span class="topic-tag">Branches</span>
+                            <span class="topic-tag">Pull Requests</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">0/3 tópicos</div>
+                        </div>
+                        <button class="action-button">Iniciar Módulo</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FRONTEND -->
+            <div class="trail-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🎨</span>
+                    Frontend Avançado
+                </h2>
+                <div class="nodes-grid">
+                    <div class="node locked" data-id="react">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">React.js</h3>
+                                <div class="node-tech">react • jsx</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Components, Hooks, Context API e gerenciamento de estado moderno.
+                        </p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Components</span>
+                            <span class="topic-tag">Hooks</span>
+                            <span class="topic-tag">Context</span>
+                            <span class="topic-tag">Router</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="typescript">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">TypeScript</h3>
+                                <div class="node-tech">typescript</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Tipagem estática, interfaces, generics e desenvolvimento type-safe.
+                        </p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Types</span>
+                            <span class="topic-tag">Interfaces</span>
+                            <span class="topic-tag">Generics</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="nextjs">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Next.js</h3>
+                                <div class="node-tech">nextjs • ssr</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Framework React com SSR, SSG, API Routes e otimizações automáticas.
+                        </p>
+                        <div class="node-topics">
+                            <span class="topic-tag">SSR</span>
+                            <span class="topic-tag">SSG</span>
+                            <span class="topic-tag">API Routes</span>
+                            <span class="topic-tag">ISR</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="tailwind">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Tailwind CSS</h3>
+                                <div class="node-tech">tailwind • css</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Utility-first CSS framework para desenvolvimento rápido e
+                            responsivo.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Utilities</span>
+                            <span class="topic-tag">Components</span>
+                            <span class="topic-tag">Customização</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BACKEND -->
+            <div class="trail-section">
+                <h2 class="section-title">
+                    <span class="section-icon">⚙️</span>
+                    Backend & APIs
+                </h2>
+                <div class="nodes-grid">
+                    <div class="node locked" data-id="nodejs">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Node.js</h3>
+                                <div class="node-tech">nodejs • runtime</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">JavaScript no servidor, módulos, NPM e construção de APIs.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Modules</span>
+                            <span class="topic-tag">NPM</span>
+                            <span class="topic-tag">Async/Await</span>
+                            <span class="topic-tag">Streams</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="express">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Express.js</h3>
+                                <div class="node-tech">express • api</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Framework minimalista para APIs REST, middlewares e rotas.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Routing</span>
+                            <span class="topic-tag">Middleware</span>
+                            <span class="topic-tag">REST API</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="mongodb">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">MongoDB</h3>
+                                <div class="node-tech">mongodb • nosql</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Banco NoSQL, modelagem de documentos e queries com Mongoose.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Schemas</span>
+                            <span class="topic-tag">Queries</span>
+                            <span class="topic-tag">Mongoose</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="postgresql">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">PostgreSQL</h3>
+                                <div class="node-tech">postgresql • sql</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Banco relacional, SQL avançado, relacionamentos e transações.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">SQL</span>
+                            <span class="topic-tag">Relations</span>
+                            <span class="topic-tag">Indexes</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="auth">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Autenticação</h3>
+                                <div class="node-tech">jwt • oauth</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">JWT, OAuth, sessões e segurança de aplicações.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">JWT</span>
+                            <span class="topic-tag">OAuth</span>
+                            <span class="topic-tag">Sessions</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="graphql">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">GraphQL</h3>
+                                <div class="node-tech">graphql • api</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Query language moderna, resolvers e integração com Apollo.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Schemas</span>
+                            <span class="topic-tag">Queries</span>
+                            <span class="topic-tag">Mutations</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEVOPS & AVANÇADO -->
+            <div class="trail-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🚀</span>
+                    DevOps & Deploy
+                </h2>
+                <div class="nodes-grid">
+                    <div class="node locked" data-id="docker">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Docker</h3>
+                                <div class="node-tech">docker • containers</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Containerização, images, volumes e docker-compose.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Containers</span>
+                            <span class="topic-tag">Images</span>
+                            <span class="topic-tag">Compose</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="aws">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">AWS Básico</h3>
+                                <div class="node-tech">aws • cloud</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">EC2, S3, RDS e fundamentos de cloud computing.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">EC2</span>
+                            <span class="topic-tag">S3</span>
+                            <span class="topic-tag">RDS</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="cicd">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">CI/CD</h3>
+                                <div class="node-tech">github actions</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Integração e deploy contínuos com GitHub Actions.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Pipelines</span>
+                            <span class="topic-tag">Workflows</span>
+                            <span class="topic-tag">Deploy</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="testing">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Testes</h3>
+                                <div class="node-tech">jest • testing</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Testes unitários, integração e E2E com Jest e Cypress.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Unit Tests</span>
+                            <span class="topic-tag">Integration</span>
+                            <span class="topic-tag">E2E</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="performance">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Performance</h3>
+                                <div class="node-tech">optimization</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Otimização, caching, lazy loading e Core Web Vitals.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Caching</span>
+                            <span class="topic-tag">Lazy Load</span>
+                            <span class="topic-tag">Metrics</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+
+                    <div class="node locked" data-id="architecture">
+                        <div class="node-header">
+                            <div>
+                                <h3 class="node-title">Arquitetura</h3>
+                                <div class="node-tech">patterns • design</div>
+                            </div>
+                            <div class="lock-icon">🔒</div>
+                        </div>
+                        <p class="node-description">Design patterns, clean code e arquiteturas escaláveis.</p>
+                        <div class="node-topics">
+                            <span class="topic-tag">Patterns</span>
+                            <span class="topic-tag">SOLID</span>
+                            <span class="topic-tag">Clean Code</span>
+                        </div>
+                        <div class="node-footer">
+                            <div class="difficulty">
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                                <div class="difficulty-dot active"></div>
+                            </div>
+                            <div class="progress-indicator">Bloqueado</div>
+                        </div>
+                        <button class="action-button" disabled>Bloqueado</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p class="created-by">
+                Criado com <span class="heart-icon">♥</span> by
+            </p>
+            <span class="creator-name">Gioh Codes</span>
+        </div>
+    </footer>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Módulo</h2>
+                <button class="close-modal" id="closeModal">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+            <div class="modal-footer">
+                <button class="action-button complete-button" id="completeButton">✓ Marcar como Concluído</button>
+                <button class="action-button reset-module-button" id="resetModuleButton" style="display: none;">🔄
+                    Desmarcar este Módulo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos módulos
+        const modulesData = {
+            'html-css': {
+                title: 'HTML & CSS',
+                description: 'Aprenda a estruturar e estilizar páginas web modernas.',
+                lessons: [
+                    {
+                        title: 'Aula 1: Fundamentos HTML',
+                        resources: [
+                            { type: 'video', title: 'HTML Completo e Profissional', link: 'https://www.youtube.com/watch?v=SV7TL0hxmIQ' },
+                            { type: 'doc', title: 'MDN - Introdução ao HTML', link: 'https://developer.mozilla.org/pt-BR/docs/Learn/HTML/Introduction_to_HTML' },
+                            { type: 'doc', title: 'HTML Semântico', link: 'https://www.w3schools.com/html/html5_semantic_elements.asp' }
+                        ],
+                        exercises: [
+                            'Criar uma página HTML com todas as tags semânticas (header, nav, main, article, section, aside, footer)',
+                            'Fazer uma página de receita usando listas ordenadas e não-ordenadas',
+                            'Criar um formulário de cadastro com validações HTML5'
+                        ]
+                    },
+                    {
+                        title: 'Aula 2: CSS Fundamentos e Flexbox',
+                        resources: [
+                            { type: 'video', title: 'CSS Completo - Curso Grátis', link: 'https://www.youtube.com/watch?v=w1J6gY40yMo' },
+                            { type: 'game', title: 'Flexbox Froggy - Aprenda Jogando', link: 'https://flexboxfroggy.com/' },
+                            { type: 'doc', title: 'CSS Tricks - Guia Flexbox', link: 'https://css-tricks.com/snippets/css/a-guide-to-flexbox/' }
+                        ],
+                        exercises: [
+                            'Criar um navbar responsivo usando Flexbox',
+                            'Fazer um card de produto centralizado vertical e horizontalmente',
+                            'Desenvolver uma galeria de imagens responsiva com Flexbox'
+                        ]
+                    },
+                    {
+                        title: 'Aula 3: CSS Grid Layout',
+                        resources: [
+                            { type: 'video', title: 'CSS Grid em 20 Minutos', link: 'https://www.youtube.com/watch?v=8QSqwbSztnA' },
+                            { type: 'game', title: 'Grid Garden - Aprenda Grid Jogando', link: 'https://cssgridgarden.com/' },
+                            { type: 'doc', title: 'CSS Tricks - Guia CSS Grid', link: 'https://css-tricks.com/snippets/css/complete-guide-grid/' }
+                        ],
+                        exercises: [
+                            'Criar um layout de dashboard com sidebar, header e conteúdo principal',
+                            'Fazer uma galeria de fotos tipo Pinterest com Grid',
+                            'Desenvolver um layout de blog com diferentes tamanhos de cards'
+                        ]
+                    },
+                    {
+                        title: 'Aula 4: Design Responsivo',
+                        resources: [
+                            { type: 'video', title: 'Design Responsivo na Prática', link: 'https://www.youtube.com/watch?v=H91DhKPjhPk' },
+                            { type: 'doc', title: 'MDN - Design Responsivo', link: 'https://developer.mozilla.org/pt-BR/docs/Learn/CSS/CSS_layout/Responsive_Design' },
+                            { type: 'tool', title: 'Responsive Viewer - Teste em múltiplos devices', link: 'https://chrome.google.com/webstore/detail/responsive-viewer/' }
+                        ],
+                        exercises: [
+                            'Adaptar um layout desktop para mobile usando media queries',
+                            'Criar um menu hamburguer funcional com CSS',
+                            'Fazer uma landing page 100% responsiva'
+                        ]
+                    }
+                ],
+                challenge: {
+                    title: '🏆 Desafio Final: Portfólio Profissional',
+                    description: 'Crie um portfólio pessoal completo e responsivo incluindo: landing page com animações, seção sobre você, galeria de projetos, formulário de contato funcional, e navegação suave entre seções.',
+                    requirements: [
+                        'HTML semântico e acessível',
+                        'Layout responsivo (mobile, tablet, desktop)',
+                        'Uso de Flexbox e Grid',
+                        'Animações e transições CSS',
+                        'Cores e tipografia profissionais'
+                    ]
+                }
+            },
+            'javascript': {
+                title: 'JavaScript Essencial',
+                description: 'Domine os fundamentos da linguagem mais importante da web.',
+                lessons: [
+                    {
+                        title: 'Aula 1: Fundamentos JavaScript',
+                        resources: [
+                            { type: 'video', title: 'JavaScript do Básico ao Avançado', link: 'https://www.youtube.com/watch?v=i6Oi-YtXnAU' },
+                            { type: 'doc', title: 'MDN - Guia JavaScript', link: 'https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide' },
+                            { type: 'practice', title: 'JavaScript.info - Tutorial Interativo', link: 'https://javascript.info/' }
+                        ],
+                        exercises: [
+                            'Criar uma calculadora básica (4 operações)',
+                            'Fazer um conversor de temperaturas (Celsius/Fahrenheit)',
+                            'Desenvolver um validador de CPF'
+                        ]
+                    },
+                    {
+                        title: 'Aula 2: Arrays e Objetos',
+                        resources: [
+                            { type: 'video', title: 'Arrays e Métodos ES6+', link: 'https://www.youtube.com/watch?v=JbzcLKiTThk' },
+                            { type: 'doc', title: 'MDN - Array Methods', link: 'https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Array' },
+                            { type: 'practice', title: 'Array Cardio - Wes Bos', link: 'https://javascript30.com/' }
+                        ],
+                        exercises: [
+                            'Usar map, filter, reduce para manipular um array de produtos',
+                            'Criar um sistema de busca e filtro de itens',
+                            'Ordenar uma lista de objetos por diferentes propriedades'
+                        ]
+                    },
+                    {
+                        title: 'Aula 3: DOM e Eventos',
+                        resources: [
+                            { type: 'video', title: 'Manipulação do DOM', link: 'https://www.youtube.com/watch?v=UftSB4DaRU4' },
+                            { type: 'doc', title: 'MDN - Introdução ao DOM', link: 'https://developer.mozilla.org/pt-BR/docs/Web/API/Document_Object_Model/Introduction' },
+                            { type: 'practice', title: '30 Days of JavaScript', link: 'https://github.com/Asabeneh/30-Days-Of-JavaScript' }
+                        ],
+                        exercises: [
+                            'Criar um contador interativo com increment/decrement',
+                            'Fazer um sistema de tabs (abas) que troca conteúdo',
+                            'Desenvolver um modal que abre/fecha com animações'
+                        ]
+                    },
+                    {
+                        title: 'Aula 4: Async JavaScript',
+                        resources: [
+                            { type: 'video', title: 'Promises e Async/Await', link: 'https://www.youtube.com/watch?v=7Bs4-rqbCQc' },
+                            { type: 'doc', title: 'MDN - Async JavaScript', link: 'https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/Asynchronous' },
+                            { type: 'api', title: 'JSONPlaceholder - API para testes', link: 'https://jsonplaceholder.typicode.com/' }
+                        ],
+                        exercises: [
+                            'Fazer requisições GET com fetch para exibir posts',
+                            'Criar um sistema de loading durante requisições',
+                            'Desenvolver um buscador de CEP usando ViaCEP API'
+                        ]
+                    }
+                ],
+                challenge: {
+                    title: '🏆 Desafio Final: App de Tarefas Avançado',
+                    description: 'Construa uma aplicação completa de lista de tarefas com recursos avançados: adicionar/editar/deletar tarefas, marcar como concluído, filtros (todas/ativas/completas), busca, categorias com cores, localStorage para persistência, e drag & drop para reordenar.',
+                    requirements: [
+                        'Interface intuitiva e responsiva',
+                        'Manipulação de arrays com métodos ES6+',
+                        'Event delegation para performance',
+                        'LocalStorage para persistência de dados',
+                        'Validações e feedback ao usuário'
+                    ]
+                }
+            },
+            'git': {
+                title: 'Git & GitHub',
+                description: 'Controle de versão essencial para todo desenvolvedor.',
+                lessons: [
+                    {
+                        title: 'Aula 1: Introdução ao Git',
+                        resources: [
+                            { type: 'video', title: 'Git e GitHub para Iniciantes', link: 'https://www.youtube.com/watch?v=DqTITcMq68k' },
+                            { type: 'doc', title: 'Git Book - Documentação Oficial', link: 'https://git-scm.com/book/pt-br/v2' },
+                            { type: 'practice', title: 'Learn Git Branching - Interativo', link: 'https://learngitbranching.js.org/?locale=pt_BR' }
+                        ],
+                        exercises: [
+                            'Inicializar um repositório e fazer seus primeiros commits',
+                            'Criar um .gitignore adequado para projetos web',
+                            'Escrever mensagens de commit seguindo convenções'
+                        ]
+                    },
+                    {
+                        title: 'Aula 2: Branches e Merge',
+                        resources: [
+                            { type: 'video', title: 'Git Branch e Merge', link: 'https://www.youtube.com/watch?v=F26yCYxZKM0' },
+                            { type: 'doc', title: 'Atlassian - Git Branch Tutorial', link: 'https://www.atlassian.com/git/tutorials/using-branches' },
+                            { type: 'game', title: 'Oh My Git! - Jogo para aprender Git', link: 'https://ohmygit.org/' }
+                        ],
+                        exercises: [
+                            'Criar branches para features e fazer merge',
+                            'Resolver conflitos de merge simulados',
+                            'Usar git rebase para manter histórico limpo'
+                        ]
+                    },
+                    {
+                        title: 'Aula 3: GitHub e Colaboração',
+                        resources: [
+                            { type: 'video', title: 'GitHub na Prática', link: 'https://www.youtube.com/watch?v=UBAX-13g8OM' },
+                            { type: 'doc', title: 'GitHub Docs - Início Rápido', link: 'https://docs.github.com/pt/get-started' },
+                            { type: 'practice', title: 'First Contributions', link: 'https://github.com/firstcontributions/first-contributions' }
+                        ],
+                        exercises: [
+                            'Criar um repositório no GitHub e fazer push',
+                            'Fazer fork de um projeto e criar pull request',
+                            'Revisar código de outros e fazer comentários'
+                        ]
+                    },
+                    {
+                        title: 'Aula 4: Git Avançado',
+                        resources: [
+                            { type: 'video', title: 'Git Avançado - Cherry Pick, Stash', link: 'https://www.youtube.com/watch?v=qsTthZi23VE' },
+                            { type: 'doc', title: 'Git Cheat Sheet', link: 'https://education.github.com/git-cheat-sheet-education.pdf' },
+                            { type: 'tool', title: 'GitKraken - Interface Visual Git', link: 'https://www.gitkraken.com/' }
+                        ],
+                        exercises: [
+                            'Usar git stash para salvar trabalho temporário',
+                            'Fazer cherry-pick de commits específicos',
+                            'Configurar aliases úteis do Git'
+                        ]
+                    }
+                ],
+                challenge: {
+                    title: '🏆 Desafio Final: Contribuição Open Source',
+                    description: 'Encontre um projeto open source no GitHub, faça fork, implemente uma melhoria ou correção de bug, e crie um pull request seguindo as convenções do projeto. Documente todo o processo.',
+                    requirements: [
+                        'Fork e clone do repositório',
+                        'Branch com nome descritivo',
+                        'Commits bem escritos e atômicos',
+                        'Pull request com descrição detalhada',
+                        'Código seguindo o style guide do projeto'
+                    ]
+                }
+            },
+            'react': {
+                title: 'React.js',
+                description: 'Biblioteca JavaScript para construir interfaces.',
+                lessons: [
+                    {
+                        title: 'Aula 1: Fundamentos React',
+                        resources: [
+                            { type: 'video', title: 'React do Zero', link: 'https://www.youtube.com/watch?v=FXqX7oof0I0' },
+                            { type: 'doc', title: 'React Docs - Tutorial', link: 'https://react.dev/learn' },
+                            { type: 'practice', title: 'React Beta Docs - Tutorial Interativo', link: 'https://react.dev/learn/tutorial-tic-tac-toe' }
+                        ],
+                        exercises: [
+                            'Criar componentes funcionais básicos',
+                            'Passar props entre componentes',
+                            'Renderizar listas com map e key'
+                        ]
+                    },
+                    {
+                        title: 'Aula 2: Hooks - useState e useEffect',
+                        resources: [
+                            { type: 'video', title: 'React Hooks Completo', link: 'https://www.youtube.com/watch?v=TNhaISOUy6Q' },
+                            { type: 'doc', title: 'React Docs - Hooks', link: 'https://react.dev/reference/react' },
+                            { type: 'practice', title: 'useHooks - Hooks Customizados', link: 'https://usehooks.com/' }
+                        ],
+                        exercises: [
+                            'Criar um contador com useState',
+                            'Fazer requisições API com useEffect',
+                            'Implementar um formulário controlado'
+                        ]
+                    },
+                    {
+                        title: 'Aula 3: Context API e useContext',
+                        resources: [
+                            { type: 'video', title: 'Context API Explicada', link: 'https://www.youtube.com/watch?v=5LrDIWkK_Bc' },
+                            { type: 'doc', title: 'React Context API', link: 'https://react.dev/learn/passing-data-deeply-with-context' },
+                            { type: 'article', title: 'When to use Context', link: 'https://kentcdodds.com/blog/application-state-management-with-react' }
+                        ],
+                        exercises: [
+                            'Criar um tema dark/light com Context',
+                            'Implementar autenticação com Context',
+                            'Fazer um carrinho de compras global'
+                        ]
+                    },
+                    {
+                        title: 'Aula 4: React Router',
+                        resources: [
+                            { type: 'video', title: 'React Router v6', link: 'https://www.youtube.com/watch?v=Ul3y1LXxzdU' },
+                            { type: 'doc', title: 'React Router Docs', link: 'https://reactrouter.com/en/main' },
+                            { type: 'practice', title: 'React Router Tutorial', link: 'https://reactrouter.com/en/main/start/tutorial' }
+                        ],
+                        exercises: [
+                            'Criar navegação entre páginas',
+                            'Implementar rotas dinâmicas com parâmetros',
+                            'Adicionar rotas protegidas (auth)'
+                        ]
+                    }
+                ],
+                challenge: {
+                    title: '🏆 Desafio Final: E-commerce Completo',
+                    description: 'Desenvolva uma loja virtual completa com: listagem de produtos, filtros, busca, página de detalhes, carrinho de compras, localStorage para persistência, Context API para estado global, e React Router para navegação.',
+                    requirements: [
+                        'Componentização adequada',
+                        'Gerenciamento de estado com hooks',
+                        'Context API para carrinho',
+                        'React Router para páginas',
+                        'Responsivo e com boa UX'
+                    ]
+                }
+            },
+            'typescript': {
+                title: 'TypeScript',
+                description: 'JavaScript com tipagem estática.',
+                lessons: [
+                    {
+                        title: 'Aula 1: TypeScript Basics',
+                        resources: [
+                            { type: 'video', title: 'TypeScript Course', link: 'https://www.youtube.com/watch?v=30LWjhZzg50' },
+                            { type: 'doc', title: 'TypeScript Handbook', link: 'https://www.typescriptlang.org/docs/handbook/intro.html' },
+                            { type: 'practice', title: 'TypeScript Exercises', link: 'https://typescript-exercises.github.io/' }
+                        ],
+                        exercises: [
+                            'Configurar tsconfig.json para um projeto',
+                            'Criar funções tipadas',
+                            'Trabalhar com tipos primitivos e unions'
+                        ]
+                    },
+                    {
+                        title: 'Aula 2: Interfaces e Types',
+                        resources: [
+                            { type: 'video', title: 'Interfaces vs Types', link: 'https://www.youtube.com/watch?v=Idf0zh9f3qQ' },
+                            { type: 'doc', title: 'TS - Interfaces', link: 'https://www.typescriptlang.org/docs/handbook/2/objects.html' },
+                            { type: 'article', title: 'Interface vs Type', link: 'https://www.totaltypescript.com/type-vs-interface' }
+                        ],
+                        exercises: [
+                            'Criar interfaces para User, Product, Order',
+                            'Usar type aliases para tipos complexos',
+                            'Implementar herança de interfaces'
+                        ]
+                    },
+                    {
+                        title: 'Aula 3: Generics',
+                        resources: [
+                            { type: 'video', title: 'TypeScript Generics', link: 'https://www.youtube.com/watch?v=nViEqpgwxHE' },
+                            { type: 'doc', title: 'TS - Generics', link: 'https://www.typescriptlang.org/docs/handbook/2/generics.html' },
+                            { type: 'practice', title: 'Type Challenges', link: 'https://github.com/type-challenges/type-challenges' }
+                        ],
+                        exercises: [
+                            'Criar funções genéricas reutilizáveis',
+                            'Implementar uma classe genérica de API',
+                            'Usar generics com React components'
+                        ]
+                    },
+                    {
+                        title: 'Aula 4: React + TypeScript',
+                        resources: [
+                            { type: 'video', title: 'React TypeScript Tutorial', link: 'https://www.youtube.com/watch?v=TPACABQTHvM' },
+                            { type: 'doc', title: 'React TypeScript Cheatsheet', link: 'https://react-typescript-cheatsheet.netlify.app/' },
+                            { type: 'practice', title: 'React TS Project', link: 'https://github.com/piotrwitek/react-redux-typescript-guide' }
+                        ],
+                        exercises: [
+                            'Tipar props e state de componentes',
+                            'Criar custom hooks tipados',
+                            'Implementar Context API com TypeScript'
+                        ]
+                    }
+                ],
+                challenge: {
+                    title: '🏆 Desafio Final: Dashboard Admin Tipado',
+                    description: 'Crie um dashboard administrativo completo em React + TypeScript com: autenticação, CRUD de usuários, gráficos, tabelas com ordenação/filtros, tudo fortemente tipado.',
+                    requirements: [
+                        'TypeScript strict mode',
+                        'Interfaces para todas entidades',
+                        'Componentes totalmente tipados',
+                        'API client tipado',
+                        'Zero erros de tipo'
+                    ]
+                }
+            },
+            'nodejs': {
+                title: 'Node.js',
+                description: 'JavaScript no servidor.',
+                lessons: [
+                    {
+                        title: 'Aula 1: Fundamentos Node.js',
+                        resources: [
+                            { type: 'video', title: 'Node.js Completo', link: 'https://www.youtube.com/watch?v=fm4_EuCsQwg' },
+                            { type: 'doc', title: 'Node.js Docs', link: 'https://nodejs.org/docs/latest/api/' },
+                            { type: 'practice', title: 'NodeSchool', link: 'https://nodeschool.io/' }
+                        ],
+                        exercises: [
+                            'Criar um servidor HTTP básico',
+                            'Trabalhar com módulos nativos (fs, path, http)',
+                            'Criar scripts CLI úteis'
+                        ]
+                    },
+                    {
+                        title: 'Aula 2: NPM e Módulos',
+                        resources: [
+                            { type: 'video', title: 'NPM Crash Course', link: 'https://www.youtube.com/watch?v=jHDhaSSKmB0' },
+                            { type: 'doc', title: 'NPM Documentation', link: 'https://docs.npmjs.com/' },
+                            { type: 'tool', title: 'npm trends', link: 'https://npmtrends.com/' }
+                        ],
+                        exercises: [
+                            'Inicializar projeto com package.json',
+                            'Instalar e usar bibliotecas populares',
+                            'Criar e publicar seu próprio pacote NPM'
+                        ]
+                    },
+                    {
+                        title: 'Aula 3: Async em Node',
+                        resources: [
+                            { type: 'video', title: 'Async Node.js', link: 'https://www.youtube.com/watch?v=_qKMGGHglPM' },
+                            { type: 'doc', title: 'Node.js Async Programming', link: 'https://nodejs.dev/learn/asynchronous-flow-control' },
+                            { type: 'article', title: 'Callbacks vs Promises vs Async/Await', link: 'https://www.freecodecamp.org/news/javascript-async-await-tutorial/' }
+                        ],
+                        exercises: [
+                            'Ler/escrever arquivos de forma assíncrona',
+                            'Fazer requisições HTTP com fetch',
+                            'Implementar Promise.all para operações paralelas'
+                        ]
+                    },
+                    {
+                        title: 'Aula 4: Streams e Buffers',
+                        resources: [
+                            { type: 'video', title: 'Node Streams Tutorial', link: 'https://www.youtube.com/watch?v=GlybFFMXXmQ' },
+                            { type: 'doc', title: 'Stream Handbook', link: 'https://github.com/substack/stream-handbook' },
+                            { type: 'practice', title: 'Stream Adventure', link: 'https://github.com/workshopper/stream-adventure' }
+                        ],
+                        exercises: [
+                            'Criar streams de leitura e escrita',
+                            'Processar arquivos grandes com streams',
+                            'Implementar upload de arquivos'
+                        ]
+                    }
+                ],
+                challenge: {
+                    title: '🏆 Desafio Final: API de Upload e Processamento',
+                    description: 'Construa uma API que aceita upload de arquivos (imagens/CSV), processa-os usando streams, salva no disco, e retorna informações. Deve suportar múltiplos uploads simultâneos.',
+                    requirements: [
+                        'Upload com Streams',
+                        'Processamento assíncrono',
+                        'Tratamento de erros robusto',
+                        'Validação de arquivos',
+                        'Performance otimizada'
+                    ]
+                }
+            }
+        };
+
+        // Estado da aplicação
+        let completedModules = JSON.parse(localStorage.getItem('completedModules')) || [];
+        let currentModule = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function () {
+            updateStats();
+            attachEventListeners();
+            updateNodesUI();
+            setupBackupControls();
+        });
+
+        function setupBackupControls() {
+            document.getElementById('exportButton').addEventListener('click', exportProgress);
+
+            document.getElementById('importButton').addEventListener('click', function () {
+                document.getElementById('fileInput').click();
+            });
+
+            document.getElementById('fileInput').addEventListener('change', importProgress);
+
+            document.getElementById('resetButton').addEventListener('click', resetProgress);
+        }
+
+        function exportProgress() {
+            const data = {
+                completedModules: completedModules,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            const jsonString = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `trilha-fullstack-progresso-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showNotification('✅ Progresso exportado com sucesso!', 'success');
+        }
+
+        function importProgress(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    if (!data.completedModules || !Array.isArray(data.completedModules)) {
+                        throw new Error('Formato de arquivo inválido');
+                    }
+
+                    // Confirmar importação
+                    if (completedModules.length > 0) {
+                        if (!confirm('Isso irá substituir seu progresso atual. Deseja continuar?')) {
+                            return;
+                        }
+                    }
+
+                    completedModules = data.completedModules;
+                    localStorage.setItem('completedModules', JSON.stringify(completedModules));
+
+                    updateStats();
+                    updateNodesUI();
+
+                    showNotification('✅ Progresso importado com sucesso!', 'success');
+                } catch (error) {
+                    showNotification('❌ Erro ao importar arquivo. Verifique o formato.', 'error');
+                    console.error('Erro ao importar:', error);
+                }
+            };
+            reader.readAsText(file);
+
+            event.target.value = '';
+        }
+
+        function resetProgress() {
+            if (!confirm('⚠️ Tem certeza que deseja resetar TODO o progresso? Esta ação não pode ser desfeita!')) {
+                return;
+            }
+
+            if (!confirm('🚨 ÚLTIMA CONFIRMAÇÃO: Todos os módulos completados serão perdidos!')) {
+                return;
+            }
+
+            completedModules = [];
+            localStorage.removeItem('completedModules');
+
+            updateStats();
+
+            location.reload();
+
+            showNotification('🔄 Progresso resetado!', 'success');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type === 'error' ? 'error' : ''}`;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.4s ease-out reverse';
+                setTimeout(() => {
+                    notification.remove();
+                }, 400);
+            }, 3000);
+        }
+
+        function updateStats() {
+            const totalNodes = document.querySelectorAll('.node').length;
+            const completedCount = completedModules.length;
+            const progressPercent = Math.round((completedCount / totalNodes) * 100);
+
+            document.getElementById('completedCount').textContent = completedCount;
+            document.getElementById('progressPercent').textContent = progressPercent + '%';
+            document.getElementById('totalNodes').textContent = totalNodes;
+        }
+
+        function updateNodesUI() {
+            completedModules.forEach(moduleId => {
+                const node = document.querySelector(`[data-id="${moduleId}"]`);
+                if (node) {
+                    node.classList.add('completed');
+                }
+            });
+
+            const sections = {
+                fundamentals: ['html-css', 'javascript', 'git'],
+                frontend: ['react', 'typescript', 'nextjs', 'tailwind'],
+                backend: ['nodejs', 'express', 'mongodb', 'postgresql', 'auth', 'graphql'],
+                devops: ['docker', 'aws', 'cicd', 'testing', 'performance', 'architecture']
+            };
+
+            if (sections.fundamentals.every(id => completedModules.includes(id))) {
+                sections.frontend.forEach(id => {
+                    const node = document.querySelector(`[data-id="${id}"]`);
+                    if (node && !completedModules.includes(id)) {
+                        node.classList.remove('locked');
+                        node.querySelector('.lock-icon')?.remove();
+                        const checkIcon = document.createElement('div');
+                        checkIcon.className = 'check-icon';
+                        checkIcon.textContent = '✓';
+                        node.querySelector('.node-header').appendChild(checkIcon);
+                        node.querySelector('.action-button').disabled = false;
+                        node.querySelector('.action-button').textContent = 'Iniciar Módulo';
+                        node.querySelector('.progress-indicator').textContent = '0/X tópicos';
+                    }
+                });
+            }
+
+            if (completedModules.includes('react')) {
+                sections.backend.forEach(id => {
+                    const node = document.querySelector(`[data-id="${id}"]`);
+                    if (node && !completedModules.includes(id)) {
+                        node.classList.remove('locked');
+                        node.querySelector('.lock-icon')?.remove();
+                        const checkIcon = document.createElement('div');
+                        checkIcon.className = 'check-icon';
+                        checkIcon.textContent = '✓';
+                        node.querySelector('.node-header').appendChild(checkIcon);
+                        node.querySelector('.action-button').disabled = false;
+                        node.querySelector('.action-button').textContent = 'Iniciar Módulo';
+                        node.querySelector('.progress-indicator').textContent = '0/X tópicos';
+                    }
+                });
+            }
+
+            if (completedModules.includes('nodejs')) {
+                sections.devops.forEach(id => {
+                    const node = document.querySelector(`[data-id="${id}"]`);
+                    if (node && !completedModules.includes(id)) {
+                        node.classList.remove('locked');
+                        node.querySelector('.lock-icon')?.remove();
+                        const checkIcon = document.createElement('div');
+                        checkIcon.className = 'check-icon';
+                        checkIcon.textContent = '✓';
+                        node.querySelector('.node-header').appendChild(checkIcon);
+                        node.querySelector('.action-button').disabled = false;
+                        node.querySelector('.action-button').textContent = 'Iniciar Módulo';
+                        node.querySelector('.progress-indicator').textContent = '0/X tópicos';
+                    }
+                });
+            }
+        }
+
+        function attachEventListeners() {
+            // Clique nos módulos
+            document.querySelectorAll('.node').forEach(node => {
+                node.addEventListener('click', function (e) {
+                    if (!this.classList.contains('locked')) {
+                        const moduleId = this.getAttribute('data-id');
+                        openModal(moduleId);
+                    }
+                });
+            });
+
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('modal').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            document.getElementById('completeButton').addEventListener('click', completeModule);
+            document.getElementById('resetModuleButton').addEventListener('click', resetModule);
+        }
+
+        function openModal(moduleId) {
+            currentModule = moduleId;
+            const moduleData = modulesData[moduleId];
+
+            if (!moduleData) {
+                // Para módulos sem dados detalhados ainda
+                document.getElementById('modalTitle').textContent = 'Em Breve';
+                document.getElementById('modalBody').innerHTML = `
+                    <p style="text-align: center; padding: 40px 20px; color: var(--text-dim);">
+                        📚 Conteúdo detalhado em desenvolvimento!<br>
+                        Continue avançando nos outros módulos.
+                    </p>
+                `;
+                document.getElementById('completeButton').style.display = 'block';
+            } else {
+                document.getElementById('modalTitle').textContent = moduleData.title;
+
+                // Construir HTML do conteúdo
+                let contentHTML = `<div class="module-content">`;
+
+                // Aulas
+                if (moduleData.lessons && moduleData.lessons.length > 0) {
+                    moduleData.lessons.forEach((lesson, index) => {
+                        contentHTML += `
+                            <div class="lesson-section">
+                                <h3 class="lesson-title">
+                                    <span class="lesson-number">${index + 1}</span>
+                                    ${lesson.title}
+                                </h3>
+                                
+                                <div class="resources-list">
+                                    <h4>📚 Recursos de Estudo:</h4>
+                                    ${lesson.resources.map(resource => `
+                                        <a href="${resource.link}" target="_blank" rel="noopener" class="resource-link">
+                                            <span class="resource-icon">${getResourceIcon(resource.type)}</span>
+                                            <span class="resource-title">${resource.title}</span>
+                                            <span class="external-icon">↗</span>
+                                        </a>
+                                    `).join('')}
+                                </div>
+                                
+                                <div class="exercises-list">
+                                    <h4>💪 Exercícios Práticos:</h4>
+                                    <ul>
+                                        ${lesson.exercises.map(exercise => `
+                                            <li>${exercise}</li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Desafio Final
+                if (moduleData.challenge) {
+                    contentHTML += `
+                        <div class="challenge-section">
+                            <h3 class="challenge-title">${moduleData.challenge.title}</h3>
+                            <p class="challenge-description">${moduleData.challenge.description}</p>
+                            <div class="challenge-requirements">
+                                <h4>✅ Requisitos:</h4>
+                                <ul>
+                                    ${moduleData.challenge.requirements.map(req => `
+                                        <li>${req}</li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                contentHTML += `</div>`;
+
+                document.getElementById('modalBody').innerHTML = contentHTML;
+                document.getElementById('completeButton').style.display = 'block';
+            }
+
+            if (completedModules.includes(moduleId)) {
+                document.getElementById('completeButton').textContent = '✓ Concluído';
+                document.getElementById('completeButton').style.opacity = '0.7';
+                document.getElementById('resetModuleButton').style.display = 'block';
+            } else {
+                document.getElementById('completeButton').textContent = '✓ Marcar como Concluído';
+                document.getElementById('completeButton').style.opacity = '1';
+                document.getElementById('resetModuleButton').style.display = 'none';
+            }
+
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function getResourceIcon(type) {
+            const icons = {
+                'video': '🎥',
+                'doc': '📄',
+                'practice': '🎮',
+                'game': '🕹️',
+                'tool': '🛠️',
+                'api': '🔌',
+                'article': '📝'
+            };
+            return icons[type] || '📚';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            currentModule = null;
+        }
+
+        function completeModule() {
+            if (!currentModule || completedModules.includes(currentModule)) {
+                closeModal();
+                return;
+            }
+
+            completedModules.push(currentModule);
+            localStorage.setItem('completedModules', JSON.stringify(completedModules));
+
+            showCelebration();
+
+            updateStats();
+            updateNodesUI();
+
+            setTimeout(() => {
+                closeModal();
+            }, 1000);
+        }
+
+        function resetModule() {
+            if (!currentModule || !completedModules.includes(currentModule)) {
+                closeModal();
+                return;
+            }
+
+            if (!confirm(`Tem certeza que deseja desmarcar o módulo "${modulesData[currentModule]?.title || currentModule}"?`)) {
+                return;
+            }
+
+            const index = completedModules.indexOf(currentModule);
+            if (index > -1) {
+                completedModules.splice(index, 1);
+            }
+
+            localStorage.setItem('completedModules', JSON.stringify(completedModules));
+
+            updateStats();
+            location.reload();
+
+            showNotification('🔄 Módulo desmarcado!', 'success');
+        }
+
+        function showCelebration() {
+            const emojis = ['🎉', '🚀', '⭐', '🔥', '💪', '🏆', '✨'];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+
+            const celebration = document.createElement('div');
+            celebration.className = 'congrats-effect';
+            celebration.textContent = randomEmoji;
+            document.body.appendChild(celebration);
+
+            setTimeout(() => {
+                celebration.remove();
+            }, 1000);
+        }
+
+        // Atalho de teclado para fechar modal (ESC)
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+
+</html>
